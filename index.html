@@ -189,6 +189,9 @@
       showRes('res5', true, `<div class="sub-info">순수 건조토: ${wDry.toFixed(2)} g / 가수 후 총 무게: ${finalW.toFixed(2)} g</div><strong>추가할 물의 양: ${addW.toFixed(2)} g (mL)</strong>`);
     }
   }
+  if ('serviceWorker' in navigator) {
+    navigator.serviceWorker.register('/soil/sw.js');
+  }
 </script>
 </body>
 </html>
