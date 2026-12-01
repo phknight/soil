@@ -1,4 +1,4 @@
-const CACHE_NAME = 'soil-calc-v6';
+const CACHE_NAME = 'soil-calc-v7';
 const URLS_TO_CACHE = ['/soil/', '/soil/index.html', '/soil/manifest.json', '/soil/icon.png'];
 
 self.addEventListener('install', event => {
