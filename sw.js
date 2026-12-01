@@ -1,4 +1,4 @@
-const CACHE_NAME = 'soil-calc-v7';
+const CACHE_NAME = 'soil-calc-v9';
 const URLS_TO_CACHE = ['/soil/', '/soil/index.html', '/soil/manifest.json', '/soil/icon.png'];
 
 self.addEventListener('install', event => {
@@ -7,9 +7,15 @@ self.addEventListener('install', event => {
 });
 
 self.addEventListener('activate', event => {
-  event.waitUntil(clients.claim());
+  event.waitUntil(
+    caches.keys().then(names => Promise.all(
+      names.filter(name => name !== CACHE_NAME).map(name => caches.delete(name))
+    )).then(() => clients.claim())
+  );
 });
 
 self.addEventListener('fetch', event => {
-  event.respondWith(caches.match(event.request).then(response => response || fetch(event.request)));
+  event.respondWith(
+    fetch(event.request).catch(() => caches.match(event.request))
+  );
 });
