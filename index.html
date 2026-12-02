@@ -10,8 +10,9 @@
   body { margin: 0; padding: calc(env(safe-area-inset-top, 20px) + 40px) 15px 15px; background-color: #f4f6f9; color: #222; }
   h1 { font-size: 20px; text-align: center; margin: 5px 0 15px; color: #1a365d; }
   
-  .tabs { display: flex; overflow-x: auto; gap: 6px; margin-bottom: 12px; padding-bottom: 4px; }
-  .tab-btn { flex: 1; white-space: nowrap; padding: 10px 12px; border: none; border-radius: 8px; background: #e2e8f0; color: #475569; font-weight: bold; font-size: 13px; cursor: pointer; }
+  /* 3열 2행 고정 그리드 탭 (옆으로 스크롤 없음) */
+  .tabs { display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px; margin-bottom: 12px; }
+  .tab-btn { width: 100%; padding: 10px 6px; border: none; border-radius: 8px; background: #e2e8f0; color: #475569; font-weight: bold; font-size: 13px; cursor: pointer; text-align: center; }
   .tab-btn.active { background: #2563eb; color: #fff; }
   
   .card { display: none; background: #fff; padding: 18px; border-radius: 12px; box-shadow: 0 2px 8px rgba(0,0,0,0.08); }
@@ -49,6 +50,7 @@
   <button class="tab-btn" onclick="openTab(2)">3. 단위중량</button>
   <button class="tab-btn" onclick="openTab(3)">4. 무게역산</button>
   <button class="tab-btn" onclick="openTab(4)">5. 가수량</button>
+  <button class="tab-btn" onclick="openTab(5)">6. 압축강도</button>
 </div>
 
 <div class="card active">
@@ -119,6 +121,17 @@
   </div>
   <div id="res5" class="result"></div>
 </div>
+
+<div class="card">
+  <h2>6. 원형 공시체 압축강도 (MPa) 계산</h2>
+  <div class="form-group"><label>공시체 지름 D (mm)</label><input type="number" id="t6_d" value="50.0" step="0.1"></div>
+  <div class="form-group"><label>파괴 하중 P (kgf)</label><input type="number" id="t6_p" step="0.1" placeholder="0.0"></div>
+  <div class="btn-group">
+    <button class="btn" onclick="calcStrength()">압축강도 계산하기</button>
+    <button class="btn-reset" onclick="resetTab(6)">초기화</button>
+  </div>
+  <div id="res6" class="result"></div>
+</div>
 <script>
   function openTab(idx) {
     document.querySelectorAll('.tab-btn').forEach((b, i) => b.classList.toggle('active', i === idx));
@@ -153,6 +166,9 @@
       document.getElementById('t5_w').value = '';
       document.getElementById('t5_curr').value = '';
       document.getElementById('t5_target').value = '';
+    } else if (num === 6) {
+      document.getElementById('t6_d').value = '50.0';
+      document.getElementById('t6_p').value = '';
     }
     const resEl = document.getElementById('res' + num);
     resEl.className = 'result';
@@ -234,6 +250,22 @@
     } else {
       showRes('res5', true, `<div class="sub-info">순수 건조토: ${wDry.toFixed(2)} g / 가수 후 총 무게: ${finalW.toFixed(2)} g</div><strong>추가할 물의 양: ${addW.toFixed(2)} g (mL)</strong>`);
     }
+  }
+
+  function calcStrength() {
+    const d = parseFloat(document.getElementById('t6_d').value) || 0;
+    const p = parseFloat(document.getElementById('t6_p').value) || 0;
+
+    if (d <= 0) return showRes('res6', false, '공시체 지름은 0보다 커야 합니다.');
+    if (p <= 0) return showRes('res6', false, '하중은 0보다 커야 합니다.');
+
+    const area_mm2 = Math.PI * Math.pow(d / 2, 2);
+    const force_N = p * 9.80665;
+    const mpa = force_N / area_mm2;
+    const kpa = mpa * 1000;
+    const kgf_cm2 = p / (area_mm2 / 100);
+
+    showRes('res6', true, `<div class="sub-info">단면적: ${area_mm2.toFixed(1)} mm² (${(area_mm2 / 100).toFixed(2)} cm²)</div><strong>압축강도: ${mpa.toFixed(3)} MPa (${kpa.toFixed(1)} kPa / ${kgf_cm2.toFixed(2)} kgf/cm²)</strong>`);
   }
 
   if ('serviceWorker' in navigator) {
